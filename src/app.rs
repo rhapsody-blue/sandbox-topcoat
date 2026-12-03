@@ -1,13 +1,23 @@
+use std::time::Duration;
+
 use topcoat::{
     Result,
     asset::{AssetBundle, RouterBuilderAssetExt},
     context::Cx,
+    cookie::CookieLayer,
     font::{Font, fontsource::fontsource_font},
-    router::{RouterBuilder, RouterBuilderDiscoverExt, Slot, layout, module_router, page},
+    router::{RouterBuilder, RouterBuilderDiscoverExt, Slot, layout, module_router},
     runtime::RuntimeLayer,
+    session::SessionLifetime,
     tailwind,
     view::{View, view},
 };
+
+use crate::auth::LoginRateLimiter;
+
+mod _main;
+pub mod login;
+pub mod logout;
 
 /// The Geist font family, loaded from Fontsource.
 const GEIST: Font = fontsource_font!(GEIST, weight: [400, 700], style: Normal);
@@ -20,10 +30,16 @@ pub fn router() -> RouterBuilder {
         // The runtime's procedures and shards, which have no place in the module tree.
         .discover()
         .assets(AssetBundle::load().unwrap())
+        .with(LoginRateLimiter::default())
+        // Sessions last 30 days from login; the cookie and the record expire together.
+        .with(SessionLifetime(Duration::from_hours(24 * 30)))
+        // Sessions carry their token in a cookie.
+        .layer(CookieLayer::new())
         // Lets the browser runtime rerun pages; register it after other layers.
         .layer(RuntimeLayer::new())
 }
 
+/// The HTML document around every page.
 #[layout]
 async fn root(cx: &Cx, slot: Slot<'_>) -> Result<impl View> {
     Ok(view! {
@@ -38,18 +54,7 @@ async fn root(cx: &Cx, slot: Slot<'_>) -> Result<impl View> {
                 topcoat::runtime::script()
                 topcoat::dev::script()
             </head>
-            <body class="min-h-full">(slot)</body>
+            <body class="min-h-full bg-background text-foreground">(slot)</body>
         </html>
-    })
-}
-
-/// Placeholder until the task list arrives in Phase 4.
-#[page]
-async fn home(cx: &Cx) -> Result<impl View> {
-    Ok(view! {
-        <main class="mx-auto max-w-2xl px-4 py-16">
-            <h1 class="text-2xl font-bold">"Task Manager"</h1>
-            <p class="mt-2 text-sm text-muted-foreground">"Built with Topcoat."</p>
-        </main>
     })
 }

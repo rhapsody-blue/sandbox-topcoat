@@ -1,10 +1,12 @@
 mod app;
+mod auth;
 mod cli;
 // Topcoat UI components (`topcoat ui add`): not every variant is used.
 #[allow(dead_code)]
 mod components;
 mod db;
 mod models;
+mod ui;
 
 use std::process::exit;
 

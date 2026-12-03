@@ -2868,6 +2868,7 @@ name = "sandbox-topcoat"
 version = "0.1.0"
 dependencies = [
  "argon2",
+ "serde",
  "toasty",
  "toasty-cli",
  "tokio",
