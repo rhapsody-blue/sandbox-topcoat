@@ -1,0 +1,25 @@
+#!/bin/sh
+# Runs the test suite against a fresh, migrated test database.
+# Run by `docker compose --profile test run --rm test [cargo test args]`.
+set -eu
+cd "$(dirname "$0")/.."
+
+: "${DATABASE_URL:?DATABASE_URL must name the test database}"
+admin_url="${DATABASE_URL%/*}/postgres"
+database="${DATABASE_URL##*/}"
+
+# Recreate the database so every run starts from the migrations alone.
+echo "== Recreating ${database}"
+psql "$admin_url" -q -v ON_ERROR_STOP=1 \
+  -c "DROP DATABASE IF EXISTS \"${database}\" WITH (FORCE)" \
+  -c "CREATE DATABASE \"${database}\""
+
+echo "== Applying database migrations"
+cargo run --quiet -- toasty migration apply
+
+# The HTTP tests serve the app binary's assets (stylesheet, runtime script).
+echo "== Bundling assets"
+topcoat asset bundle --out target/test-assets
+
+echo "== Running tests"
+exec cargo test "$@"

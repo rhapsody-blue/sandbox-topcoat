@@ -32,3 +32,15 @@ debug = "line-tables-only"
 # Speed up compilation by skipping debug information for dependencies.
 [profile.dev.package."*"]
 debug = false
+
+# Argon2 is far too slow unoptimized: logins and the tests would take seconds.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
+[dev-dependencies]
+form_urlencoded = "1.2.3"
+http = "1"
+tokio = { version = "1.51.1", features = ["macros", "rt-multi-thread"] }

@@ -32,6 +32,26 @@ services:
       postgres:
         condition: service_healthy
 
+  # Unit and HTTP integration tests against their own database:
+  # `docker compose --profile test run --rm test [cargo test args]`.
+  test:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/app
+      - cargo-registry:/usr/local/cargo/registry
+      - cargo-git:/usr/local/cargo/git
+      - target:/app/target
+    environment:
+      DATABASE_URL: postgresql://user:password@postgres:5432/sandbox_topcoat_test
+      LOG_LEVEL: ${LOG_LEVEL:-warn}
+    entrypoint: ["bin/test"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     image: postgres:17-alpine
     container_name: sandbox-topcoat-postgres

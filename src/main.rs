@@ -1,17 +1,6 @@
-mod app;
-mod auth;
-mod cli;
-// Topcoat UI components (`topcoat ui add`): not every variant is used.
-#[allow(dead_code)]
-mod components;
-mod db;
-mod errors;
-mod logging;
-mod models;
-mod tasks;
-mod ui;
-
 use std::process::exit;
+
+use sandbox_topcoat::{app, cli, db, logging};
 
 #[tokio::main]
 async fn main() {

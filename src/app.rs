@@ -24,14 +24,21 @@ pub mod up;
 /// The Geist font family, loaded from Fontsource.
 const GEIST: Font = fontsource_font!(GEIST, weight: [400, 700], style: Normal);
 
-/// Builds the application's router.
+/// Builds the application's router with the asset bundle next to the
+/// executable (written by `topcoat dev` or `topcoat asset bundle`).
 pub fn router() -> RouterBuilder {
+    router_with_assets(AssetBundle::load().expect("asset bundle"))
+}
+
+/// Builds the application's router with `assets`. Tests use it to load the
+/// bundle of the app binary, which sits in another directory.
+pub fn router_with_assets(assets: AssetBundle) -> RouterBuilder {
     // The pages and layouts of this module and its submodules, with paths derived
     // from the module tree.
     module_router!()
         // The runtime's procedures and shards, which have no place in the module tree.
         .discover()
-        .assets(AssetBundle::load().unwrap())
+        .assets(assets)
         .with(LoginRateLimiter::default())
         // Sessions last 30 days from login; the cookie and the record expire together.
         .with(SessionLifetime(Duration::from_hours(24 * 30)))
