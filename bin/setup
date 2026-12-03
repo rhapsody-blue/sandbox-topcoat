@@ -7,9 +7,11 @@ cd "$(dirname "$0")/.."
 echo "== Installing Git hooks"
 git config core.hooksPath .githooks
 
-if [ -f toasty/history.toml ]; then
-  echo "== Applying database migrations"
-  cargo run --quiet -- toasty migration apply
-fi
+echo "== Applying database migrations"
+cargo run --quiet -- toasty migration apply
+
+# Idempotent: adds only the development users and tasks that are missing.
+echo "== Seeding development data"
+cargo run --quiet -- seed
 
 exec bin/dev

@@ -19,7 +19,7 @@ pub async fn connect() -> toasty::Result<Db> {
 
 /// Clones the database handle stored in the context. The clone uses the same
 /// connection pool, so it is cheap to create.
-#[allow(dead_code)] // Used by the models added in Phase 2.
+#[allow(dead_code)] // Used by the pages added in Phase 3.
 pub fn db(cx: &Cx) -> Db {
     context::<Db>(cx).clone()
 }
