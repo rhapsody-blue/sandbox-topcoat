@@ -1,18 +1,22 @@
 //! The signed-in part of the app: pages with the sidebar. A group, so it adds
 //! no URL segment.
 
+pub mod tasks;
+
 use topcoat::{
     Result,
     context::Cx,
     icon::icon,
     router::{Slot, href, layout, page},
-    view::{View, view},
+    view::{Length, View, class, view},
 };
+
+use tasks::{delete_confirmation, delete_href, status_badge, task_href};
 
 use crate::{
     auth::{current_user, require_user},
     components::button::{ButtonSize, ButtonVariant, button_variants},
-    ui::{icons, logo},
+    ui::{CARD, PAGE_WIDE, icons, logo},
 };
 
 #[layout]
@@ -69,18 +73,120 @@ async fn sidebar(cx: &Cx, slot: Slot<'_>) -> Result<impl View> {
     })
 }
 
-/// Placeholder until the task list arrives in Phase 4.
+/// `/`: the task list.
 #[page]
-async fn home(cx: &Cx) -> Result<impl View> {
+pub async fn home(cx: &Cx) -> Result<impl View> {
     let user = require_user(cx).await?;
+    let tasks = crate::tasks::visible_to(cx, user).await?;
+    let new_task = href!(tasks::new::new).resolve(cx);
     Ok(view! {
-        <section class="mx-auto w-full max-w-[1120px] px-6 pt-10 pb-6 md:px-[42px]">
-            <h1 class="text-2xl font-bold">"Tasks"</h1>
-            <p class="mt-2 text-sm text-muted-foreground">
-                "Signed in as "
-                (&user.email_address)
-                "."
-            </p>
+        <section class=(PAGE_WIDE)>
+            <div class="mb-6 flex items-center justify-between gap-4">
+                <div>
+                    <h1 class="mb-1 text-2xl font-bold">"Tasks"</h1>
+                    <p class="m-0 text-sm text-muted-foreground">
+                        "Create and manage your tasks."
+                    </p>
+                </div>
+                <a
+                    href=(&new_task)
+                    class=(button_variants(ButtonVariant::Primary, ButtonSize::Md))
+                >
+                    icon(data: icons::PLUS)
+                    "New task"
+                </a>
+            </div>
+
+            <div class=(class!(CARD, "rounded-lg"))>
+                if tasks.is_empty() {
+                    <div
+                        class="flex min-h-56 flex-col items-center justify-center p-8 text-center"
+                    >
+                        <span class="mb-3 text-muted-foreground">
+                            icon(data: icons::LIST_TODO, size: Length::px(32.0))
+                        </span>
+                        <h2 class="mb-1 text-base font-semibold">"No tasks yet"</h2>
+                        <p class="mb-4 text-sm text-muted-foreground">
+                            "Create a task to get started."
+                        </p>
+                        <a
+                            href=(&new_task)
+                            class=(button_variants(
+                                ButtonVariant::Outline,
+                                ButtonSize::Md,
+                            ))
+                        >
+                            "Create task"
+                        </a>
+                    </div>
+                } else {
+                    <div class="relative w-full overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="border-b bg-foreground/[0.02]">
+                                    <th
+                                        class="h-10 py-0 pr-2 pl-5 text-left align-middle font-medium whitespace-nowrap"
+                                    >
+                                        "Task"
+                                    </th>
+                                    <th
+                                        class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap"
+                                    >
+                                        "Status"
+                                    </th>
+                                    <th class="h-10 py-0 pr-4 pl-2 text-right align-middle">
+                                        <span class="sr-only">"Actions"</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="[&_tr:last-child]:border-0">
+                                for task in &tasks {
+                                    <tr
+                                        class="border-b transition-colors hover:bg-foreground/[0.03]"
+                                    >
+                                        <td class="max-w-0 py-2 pr-2 pl-5 align-middle">
+                                            <a href=(task_href(cx, task)) class="grid gap-1">
+                                                <strong class="truncate font-medium hover:text-primary">
+                                                    (&task.title)
+                                                </strong>
+                                                if let Some(description) = &task.description {
+                                                    <span class="truncate text-xs text-muted-foreground">
+                                                        (description)
+                                                    </span>
+                                                }
+                                            </a>
+                                        </td>
+                                        <td class="p-2 align-middle whitespace-nowrap">
+                                            status_badge(status: task.status)
+                                        </td>
+                                        <td
+                                            class="py-2 pr-4 pl-2 text-right align-middle whitespace-nowrap"
+                                        >
+                                            <form
+                                                method="post"
+                                                action=(delete_href(cx, task))
+                                                data-confirm=(delete_confirmation(task))
+                                                class="inline-flex"
+                                            >
+                                                <button
+                                                    type="submit"
+                                                    aria-label=(format!("Delete {}", task.title))
+                                                    class=(button_variants(
+                                                        ButtonVariant::Ghost,
+                                                        ButtonSize::Icon,
+                                                    ))
+                                                >
+                                                    icon(data: icons::TRASH)
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
         </section>
     })
 }

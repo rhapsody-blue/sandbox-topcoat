@@ -6,6 +6,7 @@ mod cli;
 mod components;
 mod db;
 mod models;
+mod tasks;
 mod ui;
 
 use std::process::exit;

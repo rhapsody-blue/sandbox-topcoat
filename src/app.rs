@@ -15,7 +15,7 @@ use topcoat::{
 
 use crate::auth::LoginRateLimiter;
 
-mod _main;
+pub mod _main;
 pub mod login;
 pub mod logout;
 
