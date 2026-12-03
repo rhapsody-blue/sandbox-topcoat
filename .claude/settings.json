@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(docker compose ps *)",
+      "Bash(docker compose logs *)",
+      "Bash(docker compose build *)",
+      "Bash(docker compose up -d *)",
+      "Bash(docker compose --profile test run --rm test *)",
+      "Bash(docker compose run --rm --no-deps app topcoat fmt *)",
+      "Bash(docker compose run --rm --no-deps app cargo fmt *)",
+      "Bash(docker compose run --rm --no-deps app cargo clippy *)",
+      "Bash(docker compose run --rm --no-deps -T app lefthook run *)",
+      "Bash(docker compose run --rm app cargo run -- toasty migration *)",
+      "Bash(docker compose exec -T postgres psql *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git switch *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ],
+    "ask": [
+      "Bash(git merge *)",
+      "Bash(docker compose down *)",
+      "Bash(docker volume rm *)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push *--force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push *+*)",
+      "Bash(docker compose down -v *)",
+      "Bash(docker compose down --volumes*)"
+    ]
+  }
+}
