@@ -5,7 +5,8 @@ use topcoat::{
     context::Cx,
     icon::icon,
     router::{StatusCode, href},
-    view::{View, attributes, class, component, view},
+    runtime::signal,
+    view::{StaticClass, View, attributes, class, component, element_id, view},
 };
 
 use crate::{
@@ -31,16 +32,110 @@ pub fn delete_href(cx: &Cx, task: &Task) -> String {
     href!(task_id::delete::destroy, task_id: task.id.to_string()).resolve(cx)
 }
 
-/// The confirmation text for deleting `task`.
-pub fn delete_confirmation(task: &Task) -> String {
-    format!("Delete “{}”? This action cannot be undone.", task.title)
+/// The confirmation text for deleting the task titled `title`.
+pub fn delete_confirmation(title: &str) -> String {
+    format!("Delete “{title}”? This action cannot be undone.")
+}
+
+/// The delete buttons. Their colors are spelled out instead of
+/// layered on a Topcoat UI variant, because there is no tailwind-merge to
+/// resolve conflicting `text-*` and `hover:bg-*` classes.
+const DELETE_BUTTON: StaticClass = class!(
+    "inline-flex shrink-0 items-center justify-center border text-sm font-medium whitespace-nowrap transition-colors outline-none select-none",
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "h-9 gap-2 rounded-lg border-border bg-background px-4 text-destructive hover:bg-destructive/10",
+);
+const DELETE_ICON_BUTTON: StaticClass = class!(
+    "inline-flex shrink-0 items-center justify-center border text-sm font-medium whitespace-nowrap transition-colors outline-none select-none",
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "size-8 rounded-lg border-transparent text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
+);
+
+/// A Delete button that asks for confirmation in a modal before posting to
+/// the task's delete URL. `compact` renders the icon-only button of the list.
+///
+/// The modal's visibility is a Topcoat runtime signal, toggled in the browser
+/// without a server round trip. Each button has its own signal, so loops that
+/// render it need `#[key(...)]`.
+#[component]
+pub async fn delete_button(
+    cx: &Cx,
+    title: String,
+    action: String,
+    compact: bool,
+) -> Result<impl View> {
+    let open = signal(cx, || false);
+    let title_id = element_id(cx);
+    let message_id = element_id(cx);
+    let trigger_class = if compact {
+        DELETE_ICON_BUTTON
+    } else {
+        DELETE_BUTTON
+    };
+    Ok(view! {
+        <button
+            type="button"
+            aria-label=(format!("Delete {title}"))
+            aria-haspopup="dialog"
+            class=(trigger_class)
+            @click=$(|_e| open.set(true))
+        >
+            icon(data: icons::TRASH)
+            if !compact {
+                "Delete"
+            }
+        </button>
+        <div
+            class="fixed inset-0 z-50 grid place-items-center bg-black/10 p-4 text-left whitespace-normal backdrop-blur-xs"
+            :hidden=$(!open.get())
+            @click=$(|_e| open.set(false))
+        >
+            <div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby=(&title_id)
+                aria-describedby=(&message_id)
+                class="w-full max-w-sm rounded-xl bg-popover p-4 text-popover-foreground shadow-lg ring-1 ring-foreground/10"
+                @click="event.stopPropagation()"
+            >
+                <div class="grid gap-1.5">
+                    <h2 id=(&title_id) class="text-base font-medium">"Delete task?"</h2>
+                    <p id=(&message_id) class="text-sm text-muted-foreground">
+                        (delete_confirmation(&title))
+                    </p>
+                </div>
+                <form
+                    method="post"
+                    action=(action)
+                    class="-mx-4 mt-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end"
+                >
+                    <button
+                        type="button"
+                        class=(button_variants(ButtonVariant::Outline, ButtonSize::Md))
+                        @click=$(|_e| open.set(false))
+                    >
+                        "Cancel"
+                    </button>
+                    <button
+                        type="submit"
+                        class=(button_variants(
+                            ButtonVariant::Destructive,
+                            ButtonSize::Md,
+                        ))
+                    >
+                        "Delete task"
+                    </button>
+                </form>
+            </div>
+        </div>
+    })
 }
 
 /// The status as a colored pill.
 #[component]
 pub async fn status_badge(cx: &Cx, status: TaskStatus) -> Result<impl View> {
     let colors = match status {
-        TaskStatus::Todo => "bg-foreground/5 text-foreground",
+        TaskStatus::Todo => "bg-secondary text-secondary-foreground",
         TaskStatus::InProgress => "bg-orange-50 text-orange-700",
         TaskStatus::Done => "bg-emerald-50 text-emerald-700",
     };

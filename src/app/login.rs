@@ -34,7 +34,7 @@ fn after_login(return_to: Option<&str>) -> &str {
     safe_return_path(return_to).unwrap_or("/")
 }
 
-#[page]
+#[page(with(crate::app::title("Log in")))]
 pub async fn new(cx: &Cx) -> Result<impl View> {
     let return_to = query_params::<LoginQuery>(cx)?.return_to.clone();
     if current_user(cx).await?.is_some() {
@@ -45,7 +45,7 @@ pub async fn new(cx: &Cx) -> Result<impl View> {
     })
 }
 
-#[page(POST)]
+#[page(POST, with(crate::app::title("Log in")))]
 async fn create(cx: &Cx, Form(form): Form<LoginForm>) -> Result<impl View> {
     let (status, message) = if !allow_login_attempt(cx) {
         (

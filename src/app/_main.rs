@@ -11,7 +11,7 @@ use topcoat::{
     view::{Length, View, class, view},
 };
 
-use tasks::{delete_confirmation, delete_href, status_badge, task_href};
+use tasks::{delete_button, delete_href, status_badge, task_href};
 
 use crate::{
     auth::{current_user, require_user},
@@ -140,6 +140,7 @@ pub async fn home(cx: &Cx) -> Result<impl View> {
                                 </tr>
                             </thead>
                             <tbody class="[&_tr:last-child]:border-0">
+                                #[key(task.id.to_string())]
                                 for task in &tasks {
                                     <tr
                                         class="border-b transition-colors hover:bg-foreground/[0.03]"
@@ -162,23 +163,11 @@ pub async fn home(cx: &Cx) -> Result<impl View> {
                                         <td
                                             class="py-2 pr-4 pl-2 text-right align-middle whitespace-nowrap"
                                         >
-                                            <form
-                                                method="post"
-                                                action=(delete_href(cx, task))
-                                                data-confirm=(delete_confirmation(task))
-                                                class="inline-flex"
-                                            >
-                                                <button
-                                                    type="submit"
-                                                    aria-label=(format!("Delete {}", task.title))
-                                                    class=(button_variants(
-                                                        ButtonVariant::Ghost,
-                                                        ButtonSize::Icon,
-                                                    ))
-                                                >
-                                                    icon(data: icons::TRASH)
-                                                </button>
-                                            </form>
+                                            delete_button(
+                                                title: task.title.clone(),
+                                                action: delete_href(cx, task),
+                                                compact: true
+                                            )
                                         </td>
                                     </tr>
                                 }

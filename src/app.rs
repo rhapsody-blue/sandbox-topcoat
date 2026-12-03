@@ -6,6 +6,7 @@ use topcoat::{
     context::Cx,
     cookie::CookieLayer,
     font::{Font, fontsource::fontsource_font},
+    metadata::Metadata,
     router::{RouterBuilder, RouterBuilderDiscoverExt, Slot, layout, module_router},
     runtime::RuntimeLayer,
     session::SessionLifetime,
@@ -39,8 +40,24 @@ pub fn router() -> RouterBuilder {
         .layer(RuntimeLayer::new())
 }
 
-/// The HTML document around every page.
-#[layout]
+/// The favicon: the check mark logo as an inline SVG.
+const FAVICON: &str = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237466d9'/%3E%3Cpath d='M18 32l9 9 19-19' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+
+/// The title of a page: "`page` | Task Manager".
+pub fn title(page: &str) -> Metadata {
+    Metadata::new().title(format!("{page} | Task Manager"))
+}
+
+/// The HTML document around every page. Pages set their title with
+/// `#[page(with(crate::app::title("...")))]`.
+#[layout(
+    with(Metadata::new()
+        .title("Task Manager")
+        .description(
+            "Create and manage tasks with status, descriptions, and editing tools.",
+        )
+        .theme_color("#f8f8fc"))
+)]
 async fn root(cx: &Cx, slot: Slot<'_>) -> Result<impl View> {
     Ok(view! {
         <!DOCTYPE html>
@@ -48,7 +65,8 @@ async fn root(cx: &Cx, slot: Slot<'_>) -> Result<impl View> {
             <head>
                 <meta charset="utf-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1">
-                <title>"Task Manager"</title>
+                topcoat::metadata::tags()
+                <link rel="icon" href=(FAVICON) type="image/svg+xml">
                 <link rel="stylesheet" href=(tailwind::stylesheet!())>
                 topcoat::font::link(font: GEIST)
                 topcoat::runtime::script()

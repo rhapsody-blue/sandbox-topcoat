@@ -16,7 +16,7 @@ use crate::{
     ui::{CARD, PAGE_NARROW, back_link, page_header},
 };
 
-#[page]
+#[page(with(crate::app::title("Edit task")))]
 pub async fn edit(cx: &Cx) -> Result<impl View> {
     let user = require_user(cx).await?;
     let Some(task) = find_visible(cx, user, task_id(cx)).await? else {
@@ -26,7 +26,7 @@ pub async fn edit(cx: &Cx) -> Result<impl View> {
     Ok(view! { edit_task_page(task: task, form: form, errors: FieldErrors::default()) }.boxed())
 }
 
-#[page(POST)]
+#[page(POST, with(crate::app::title("Edit task")))]
 async fn update(cx: &Cx, Form(mut form): Form<TaskForm>) -> Result<impl View> {
     let user = require_user(cx).await?;
     let Some(mut task) = find_visible(cx, user, task_id(cx)).await? else {

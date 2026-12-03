@@ -28,6 +28,9 @@
      --shadow-xs               a subtle shadow for raised controls
      --shadow-sm               a shadow for raised surfaces: cards, menus
 
+   This project adds --muted, --secondary(-foreground) and --input for the
+   task badges and form fields, and enables shadows.
+
    Shadows are disabled by default. To enable them, replace the shadow values
    in `:root` and `.dark` with the commented values beside them. Use `0 0 #0000`
    to disable a shadow. Tailwind combines shadows and focus rings in one
@@ -60,7 +63,11 @@
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-input: var(--input);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-destructive: var(--destructive);
@@ -80,69 +87,45 @@
 }
 
 :root {
-  --background: oklch(0.9875 0.003 260);
-  --foreground: oklch(0.24 0.012 260);
-  --card: oklch(0.995 0.003 260);
-  --card-foreground: oklch(0.24 0.012 260);
-  --popover: oklch(0.995 0.003 260);
-  --popover-foreground: oklch(0.24 0.012 260);
-  --muted-foreground: oklch(0.51 0.014 260);
-  --primary: oklch(0.21 0.02 260);
-  --primary-foreground: oklch(0.985 0.003 260);
-  --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.99 0.012 27);
-  --border: oklch(0.9 0.008 260);
-  --ring: oklch(0.32 0.02 260);
-  --sidebar: oklch(0.995 0.003 260);
-  --sidebar-foreground: oklch(0.24 0.012 260);
-  --sidebar-primary: oklch(0.21 0.02 260);
-  --sidebar-primary-foreground: oklch(0.985 0.003 260);
-  --sidebar-accent: color-mix(in oklab, var(--sidebar-foreground) 10%, var(--sidebar));
-  --sidebar-accent-foreground: oklch(0.24 0.012 260);
-  --sidebar-border: oklch(0.9 0.008 260);
-  --sidebar-ring: oklch(0.32 0.02 260);
-  /* Use these values to enable shadows:
-  --shadow-xs: 0 1px 2px oklch(0.24 0.02 260 / 12%);
-  --shadow-sm:
-    0 1px 2px oklch(0.24 0.02 260 / 10%),
-    0 2px 8px -2px oklch(0.24 0.02 260 / 9%); */
-  --shadow-xs: 0 0 #0000;
-  --shadow-sm: 0 0 #0000;
-}
-
-.dark {
-  --background: oklch(0.17 0.012 260);
-  --foreground: oklch(0.93 0.006 260);
-  --card: oklch(0.22 0.012 260);
-  --card-foreground: oklch(0.93 0.006 260);
-  --popover: oklch(0.22 0.012 260);
-  --popover-foreground: oklch(0.93 0.006 260);
-  --muted-foreground: oklch(0.68 0.012 260);
-  --primary: oklch(0.92 0.008 260);
-  --primary-foreground: oklch(0.21 0.015 260);
-  --destructive: oklch(0.66 0.18 25);
-  --destructive-foreground: oklch(0.14 0.02 25);
-  --border: oklch(0.3 0.012 260);
-  --ring: oklch(0.6 0.02 260);
-  --sidebar: oklch(0.22 0.012 260);
-  --sidebar-foreground: oklch(0.93 0.006 260);
-  --sidebar-primary: oklch(0.92 0.008 260);
-  --sidebar-primary-foreground: oklch(0.21 0.015 260);
-  --sidebar-accent: color-mix(in oklab, var(--sidebar-foreground) 10%, var(--sidebar));
-  --sidebar-accent-foreground: oklch(0.93 0.006 260);
-  --sidebar-border: oklch(0.3 0.012 260);
-  --sidebar-ring: oklch(0.6 0.02 260);
-  /* Use these values to enable shadows:
-  --shadow-xs: 0 1px 2px oklch(0 0 0 / 35%);
-  --shadow-sm:
-    0 1px 2px oklch(0 0 0 / 35%),
-    0 2px 8px -2px oklch(0 0 0 / 30%); */
-  --shadow-xs: 0 0 #0000;
-  --shadow-sm: 0 0 #0000;
+  /* Values ported from sandbox-rails-hotwire (originally sandbox-nextjs), so
+     the sandboxes look alike. There is no dark theme. */
+  color-scheme: light;
+  --background: #f8f8fc;
+  --foreground: #25243a;
+  --card: #ffffff;
+  --card-foreground: #25243a;
+  --popover: #ffffff;
+  --popover-foreground: #25243a;
+  --muted: #f5f4f9;
+  --muted-foreground: #686879;
+  --primary: #7466d9;
+  --primary-foreground: #ffffff;
+  --secondary: #f0effb;
+  --secondary-foreground: #6558c6;
+  --destructive: #bd625e;
+  --destructive-foreground: #ffffff;
+  --border: #eeedf3;
+  --input: #e9e8ef;
+  --ring: #b9b1ff;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #25243a;
+  --sidebar-primary: #7466d9;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f0effb;
+  --sidebar-accent-foreground: #6558c6;
+  --sidebar-border: #efeff5;
+  --sidebar-ring: #b9b1ff;
+  --shadow-xs: 0 1px 2px rgb(37 36 58 / 5%);
+  --shadow-sm: 0 1px 3px rgb(37 36 58 / 6%), 0 1px 2px -1px rgb(37 36 58 / 6%);
 }
 
 @layer base {
+  /* Tailwind v4 borders default to currentColor; use the theme's hairline. */
+  * {
+    @apply border-border outline-ring/50;
+  }
+
   body {
-    @apply bg-background font-sans text-foreground;
+    @apply min-w-[360px] bg-background font-sans text-foreground;
   }
 }

@@ -16,13 +16,13 @@ use crate::{
     ui::{CARD, PAGE_NARROW, back_link, page_header},
 };
 
-#[page]
+#[page(with(crate::app::title("New task")))]
 pub async fn new(cx: &Cx) -> Result<impl View> {
     require_user(cx).await?;
     Ok(view! { new_task_page(form: TaskForm::default(), errors: FieldErrors::default()) })
 }
 
-#[page(POST)]
+#[page(POST, with(crate::app::title("New task")))]
 async fn create(cx: &Cx, Form(mut form): Form<TaskForm>) -> Result<impl View> {
     let user = require_user(cx).await?;
     // The status is only set on the edit page; new tasks start as "To do".

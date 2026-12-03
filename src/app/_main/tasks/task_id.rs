@@ -3,17 +3,16 @@
 use topcoat::{
     Result,
     context::Cx,
-    icon::icon,
     router::{href, module_param, page},
     view::{View, ViewExt, class, view},
 };
 
-use super::{delete_confirmation, status_badge, task_not_found};
+use super::{delete_button, delete_href, status_badge, task_not_found};
 use crate::{
     auth::require_user,
     components::button::{ButtonSize, ButtonVariant, button_variants},
     tasks::find_visible,
-    ui::{CARD, PAGE_NARROW, back_link, icons},
+    ui::{CARD, PAGE_NARROW, back_link},
 };
 
 pub mod delete;
@@ -21,7 +20,7 @@ pub mod edit;
 
 module_param!(pub task_id);
 
-#[page]
+#[page(with(crate::app::title("Task details")))]
 pub async fn show(cx: &Cx) -> Result<impl View> {
     let user = require_user(cx).await?;
     let Some(task) = find_visible(cx, user, task_id(cx)).await? else {
@@ -52,23 +51,11 @@ pub async fn show(cx: &Cx) -> Result<impl View> {
                         .unwrap_or("No description has been added."))
                 </p>
                 <div class="flex justify-end gap-2 border-t pt-5">
-                    <form
-                        method="post"
-                        action=(href!(delete::destroy, task_id: id.clone()))
-                        data-confirm=(delete_confirmation(&task))
-                    >
-                        <button
-                            type="submit"
-                            aria-label=(format!("Delete {}", task.title))
-                            class=(class!(
-                                button_variants(ButtonVariant::Outline, ButtonSize::Md),
-                                "text-destructive hover:bg-destructive/10",
-                            ))
-                        >
-                            icon(data: icons::TRASH)
-                            "Delete"
-                        </button>
-                    </form>
+                    delete_button(
+                        title: task.title.clone(),
+                        action: delete_href(cx, &task),
+                        compact: false
+                    )
                     <a
                         href=(href!(edit::edit, task_id: id))
                         class=(button_variants(ButtonVariant::Primary, ButtonSize::Md))
