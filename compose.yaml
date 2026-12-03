@@ -64,7 +64,9 @@ services:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: sandbox_topcoat_development
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user"]
+      # Name the database: pg_isready defaults to one named after the user,
+      # which does not exist and logs a FATAL line on every check.
+      test: ["CMD-SHELL", "pg_isready -U user -d sandbox_topcoat_development"]
       interval: 5s
       timeout: 5s
       retries: 5
