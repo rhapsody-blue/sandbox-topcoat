@@ -11,7 +11,7 @@ use topcoat::{
     runtime::RuntimeLayer,
     session::SessionLifetime,
     tailwind,
-    view::{View, view},
+    view::{Child, View, component, view},
 };
 
 use crate::auth::LoginRateLimiter;
@@ -19,6 +19,7 @@ use crate::auth::LoginRateLimiter;
 pub mod _main;
 pub mod login;
 pub mod logout;
+pub mod up;
 
 /// The Geist font family, loaded from Fontsource.
 const GEIST: Font = fontsource_font!(GEIST, weight: [400, 700], style: Normal);
@@ -36,6 +37,8 @@ pub fn router() -> RouterBuilder {
         .with(SessionLifetime(Duration::from_hours(24 * 30)))
         // Sessions carry their token in a cookie.
         .layer(CookieLayer::new())
+        // Request logs and the 404/500 pages; wraps every request.
+        .layer(crate::errors::layer())
         // Lets the browser runtime rerun pages; register it after other layers.
         .layer(RuntimeLayer::new())
 }
@@ -59,6 +62,13 @@ pub fn title(page: &str) -> Metadata {
         .theme_color("#f8f8fc"))
 )]
 async fn root(cx: &Cx, slot: Slot<'_>) -> Result<impl View> {
+    Ok(view! { document((slot)) })
+}
+
+/// The HTML document: the root layout, and the error pages rendered outside
+/// the router's layouts.
+#[component]
+pub async fn document(cx: &Cx, #[default] child: Child<'_>) -> Result<impl View> {
     Ok(view! {
         <!DOCTYPE html>
         <html lang="en" class="h-full antialiased">
@@ -72,7 +82,7 @@ async fn root(cx: &Cx, slot: Slot<'_>) -> Result<impl View> {
                 topcoat::runtime::script()
                 topcoat::dev::script()
             </head>
-            <body class="min-h-full bg-background text-foreground">(slot)</body>
+            <body class="min-h-full bg-background text-foreground">(child)</body>
         </html>
     })
 }

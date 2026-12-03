@@ -5,6 +5,8 @@ mod cli;
 #[allow(dead_code)]
 mod components;
 mod db;
+mod errors;
+mod logging;
 mod models;
 mod tasks;
 mod ui;
@@ -13,6 +15,7 @@ use std::process::exit;
 
 #[tokio::main]
 async fn main() {
+    logging::init();
     let mut db = db::connect()
         .await
         .expect("failed to connect to the database");
