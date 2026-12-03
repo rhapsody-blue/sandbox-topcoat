@@ -1,0 +1,10 @@
+# Build output (the Compose services keep theirs in a Docker volume).
+/target/
+
+# Environment files.
+/.env*
+!/.env.example
+
+# Claude Code personal settings.
+/.claude/settings.local.json
+

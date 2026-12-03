@@ -1,0 +1,10 @@
+/.git/
+/.gitignore
+/.githooks/
+/.devcontainer/
+/.claude/
+/target/
+/.env*
+/.dockerignore
+/Dockerfile*
+/compose.yaml

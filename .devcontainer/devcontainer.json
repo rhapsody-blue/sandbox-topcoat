@@ -1,0 +1,26 @@
+{
+  "name": "sandbox-topcoat",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "app",
+  "runServices": ["app", "postgres"],
+  "workspaceFolder": "/app",
+  "overrideCommand": false,
+  "shutdownAction": "stopCompose",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "tamasfe.even-better-toml",
+        "bradlc.vscode-tailwindcss"
+      ],
+      "settings": {
+        // Keep rust-analyzer's build out of `target/` so it does not block
+        // `topcoat dev` on Cargo's build lock.
+        "rust-analyzer.cargo.targetDir": true,
+        "rust-analyzer.check.command": "clippy",
+        "tailwindCSS.experimental.configFile": "styles.css",
+        "tailwindCSS.includeLanguages": { "rust": "html" }
+      }
+    }
+  }
+}

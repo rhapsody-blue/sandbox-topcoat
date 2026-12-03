@@ -1,0 +1,58 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: sandbox-topcoat-app
+    volumes:
+      - .:/app
+      - cargo-registry:/usr/local/cargo/registry
+      - cargo-git:/usr/local/cargo/git
+      # Build output stays in a volume: faster than the bind mount on macOS, and
+      # kept apart from any host-side `target/`.
+      - target:/app/target
+    environment:
+      DATABASE_URL: postgresql://user:password@postgres:5432/sandbox_topcoat_development
+      # `topcoat dev` and the app listen on HOST:PORT inside the container.
+      HOST: 0.0.0.0
+      PORT: "3000"
+      LOG_LEVEL: ${LOG_LEVEL:-}
+    ports:
+      # Host port 3005 avoids clashing with the other sandboxes (3000-3004);
+      # the app still listens on 3000 inside the container.
+      - "3005:3000"
+      # Live reload: `topcoat dev` serves dev.js and its WebSocket on
+      # 127.0.0.1:59039, a fixed address the browser connects to directly.
+      - "59039:59039"
+    # bin/setup installs the Git hooks, applies migrations, then runs bin/dev.
+    command: bin/setup
+    stdin_open: true
+    tty: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: sandbox-topcoat-postgres
+    ports:
+      # Host port 5437 avoids clashing with the other sandboxes (5432-5436).
+      # Containers still connect to postgres:5432 over the Compose network.
+      - "5437:5432"
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: sandbox_topcoat_development
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  cargo-registry:
+  cargo-git:
+  target:
+  postgres_data:

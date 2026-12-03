@@ -1,0 +1,11 @@
+#!/bin/sh
+# Git pre-commit hook: runs lefthook (config: lefthook.yml).
+# Inside a container (dev container, `docker compose run`) run lefthook
+# directly; on the host, run it in the `app` container because Rust and the
+# Topcoat CLI are not installed there. Docker must be running to commit from
+# the host.
+if [ -f /.dockerenv ]; then
+  exec lefthook run pre-commit "$@"
+else
+  exec docker compose run --rm --no-deps -T app lefthook run pre-commit "$@"
+fi

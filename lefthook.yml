@@ -1,0 +1,24 @@
+# Git hooks run by lefthook (https://lefthook.dev).
+#
+# The hook entry point is .githooks/pre-commit (git's core.hooksPath, set by
+# bin/setup), which runs `lefthook run pre-commit` inside the app container.
+# Do not run `lefthook install`: it would replace that entry point with
+# lefthook's own script, which needs lefthook on the host.
+# The entry point is managed by bin/setup, not by lefthook.
+no_auto_install: true
+
+pre-commit:
+  jobs:
+    - name: format
+      glob: "*.rs"
+      # rustfmt, then Topcoat's formatter for view! and other macro bodies.
+      # Re-stage the formatted files.
+      run: topcoat fmt --rustfmt {staged_files}
+      stage_fixed: true
+
+    - name: clippy
+      glob:
+        - "*.rs"
+        - "Cargo.toml"
+        - "Cargo.lock"
+      run: cargo clippy --all-targets --locked -- -D warnings

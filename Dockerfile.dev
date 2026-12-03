@@ -1,0 +1,49 @@
+# syntax=docker/dockerfile:1
+
+# Development image used by the `app` Compose service (and the dev container).
+# Rust, the Topcoat CLI, and lefthook live in the image; crates and build output
+# live in named volumes (see compose.yaml).
+
+ARG RUST_VERSION=1.100
+FROM docker.io/library/rust:${RUST_VERSION}-bookworm
+
+# Keep TOPCOAT_CLI_VERSION in step with the `topcoat` crate in Cargo.toml.
+ARG TOPCOAT_CLI_VERSION=0.12.1
+ARG LEFTHOOK_VERSION=2.2.4
+
+# socat relays the `topcoat dev` live-reload server, which only binds 127.0.0.1,
+# to the container's network interface (see bin/dev).
+# The bind-mounted repository is owned by the host user, so mark it as safe for
+# the root user in the container.
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y postgresql-client socat && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives && \
+    git config --system --add safe.directory /app
+
+RUN rustup component add rustfmt clippy
+
+# Install the CLI outside CARGO_HOME, which is shadowed by the registry volumes.
+RUN cargo install topcoat-cli --version "${TOPCOAT_CLI_VERSION}" --locked --root /usr/local && \
+    rm -rf "${CARGO_HOME}/registry" "${CARGO_HOME}/git"
+
+# lefthook runs the pre-commit hook (lefthook.yml). The download is verified
+# against the release's checksum file.
+RUN set -eux; \
+    case "$(dpkg --print-architecture)" in \
+      amd64) arch=x86_64 ;; \
+      arm64) arch=arm64 ;; \
+      *) echo "unsupported architecture" >&2; exit 1 ;; \
+    esac; \
+    base="https://github.com/evilmartians/lefthook/releases/download/v${LEFTHOOK_VERSION}"; \
+    file="lefthook_${LEFTHOOK_VERSION}_Linux_${arch}"; \
+    cd /tmp; \
+    curl -fsSLO "${base}/${file}"; \
+    curl -fsSL "${base}/lefthook_checksums.txt" | grep " ${file}\$" | sha256sum -c -; \
+    install -m 0755 "${file}" /usr/local/bin/lefthook; \
+    rm -f "${file}"
+
+WORKDIR /app
+
+EXPOSE 3000 59039
+
+CMD ["bin/setup"]

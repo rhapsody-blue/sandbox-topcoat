@@ -1,0 +1,17 @@
+#!/bin/sh
+# Starts `topcoat dev`: rebuilds and restarts the app on source changes and
+# reloads open pages.
+#
+# The live-reload server (dev.js + WebSocket) only binds 127.0.0.1:59039, which
+# Docker cannot publish. Inside a container, socat relays the container's own
+# address on the same port to it, so the browser on the host reaches it through
+# the published port 59039.
+set -eu
+cd "$(dirname "$0")/.."
+
+if [ -f /.dockerenv ]; then
+  container_ip=$(hostname -i | cut -d' ' -f1)
+  socat "TCP-LISTEN:59039,bind=${container_ip},fork,reuseaddr" TCP:127.0.0.1:59039 &
+fi
+
+exec topcoat dev "$@"

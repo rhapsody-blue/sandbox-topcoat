@@ -1,0 +1,15 @@
+#!/bin/sh
+# Prepares the development environment and starts the dev server.
+# Run by `docker compose up` (and the dev container) inside the app container.
+set -eu
+cd "$(dirname "$0")/.."
+
+echo "== Installing Git hooks"
+git config core.hooksPath .githooks
+
+if [ -f toasty/history.toml ]; then
+  echo "== Applying database migrations"
+  cargo run --quiet -- toasty migration apply
+fi
+
+exec bin/dev
